@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Frontend of Yummy POS, a restaurant point-of-sale system that runs offline on one Windows PC. React 19, Vite 8, JavaScript (not TypeScript). The backend is a separate repository, `yummy_pos_bk`.
 
+To log in during development, the backend must be running on `http://localhost:8080`.
+
 The full design is in `../docs/spec.md` and `../docs/architecture.md` (outside this repository). Read the relevant sections before building a feature. Check `package.json` before using a library, because some planned ones are not installed yet.
 
 ## Commands
