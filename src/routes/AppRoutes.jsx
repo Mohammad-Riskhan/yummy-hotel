@@ -15,6 +15,8 @@ import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
 
 // Admin pages load only when opened.
+const MenuItemPage = lazy(() => import('@/pages/MenuItemPage'))
+const MenuPage = lazy(() => import('@/pages/MenuPage'))
 const StockPage = lazy(() => import('@/pages/StockPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 
@@ -45,6 +47,8 @@ export function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path={PATHS.HOME} element={<HomePage />} />
           <Route element={<RoleRoute roles={[ROLES.ADMIN, ROLES.MANAGER]} />}>
+            <Route path={PATHS.MENU} element={<MenuPage />} />
+            <Route path={PATHS.menuItem(':id')} element={<MenuItemPage />} />
             <Route path={PATHS.STOCK} element={<StockPage />} />
           </Route>
           <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>

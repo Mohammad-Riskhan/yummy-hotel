@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import {
+  BookOpenIcon,
   ChevronDownIcon,
   HouseIcon,
   KeyRoundIcon,
@@ -29,6 +30,7 @@ const MANAGERS = [ROLES.ADMIN, ROLES.MANAGER]
 // Add each new screen here when it is built.
 const NAV_ITEMS = [
   { to: PATHS.HOME, label: 'Home', icon: HouseIcon, roles: ALL_ROLES },
+  { to: PATHS.MENU, label: 'Menu', icon: BookOpenIcon, roles: MANAGERS },
   { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
 ]
