@@ -132,6 +132,28 @@
     }
 }
 
+/* Receipt printer: only PrintArea goes on the paper. Fits 80 mm rolls. */
+.print-area {
+  display: none;
+}
+
+@media print {
+  body > *:not(.print-area) {
+    display: none !important;
+  }
+  body {
+    background: none;
+  }
+  .print-area {
+    display: block;
+    width: 72mm;
+    color: black;
+  }
+  @page {
+    margin: 3mm;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

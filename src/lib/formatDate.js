@@ -8,6 +8,8 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone,
 })
 
+const timeFormatter = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone })
+
 /** Today as "2026-12-19", for date inputs and the API. */
 export const getToday = () => new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date())
 
@@ -16,3 +18,6 @@ export const formatDate = (date) => dateFormatter.format(new Date(date))
 
 /** A moment: "2026-12-19T08:30:00Z" → "19 Dec 2026, 14:00" */
 export const formatDateTime = (instant) => dateTimeFormatter.format(new Date(instant))
+
+/** A moment: "2026-12-19T08:30:00Z" → "14:00" */
+export const formatTime = (instant) => timeFormatter.format(new Date(instant))

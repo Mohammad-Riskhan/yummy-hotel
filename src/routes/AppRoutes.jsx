@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -7,10 +7,14 @@ import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { ROLES } from '@/lib/constants'
 import ChangePasswordPage from '@/pages/ChangePasswordPage'
-import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
 import LowStockPage from '@/pages/LowStockPage'
+import NewOrderPage from '@/pages/NewOrderPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import OrderDetailPage from '@/pages/OrderDetailPage'
+import OrdersPage from '@/pages/OrdersPage'
+import PosPage from '@/pages/PosPage'
+import TablesPage from '@/pages/TablesPage'
 import { PATHS } from './paths'
 import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
@@ -23,6 +27,7 @@ const PurchasesPage = lazy(() => import('@/pages/PurchasesPage'))
 const StockMovementsPage = lazy(() => import('@/pages/StockMovementsPage'))
 const StockPage = lazy(() => import('@/pages/StockPage'))
 const SuppliersPage = lazy(() => import('@/pages/SuppliersPage'))
+const TableSetupPage = lazy(() => import('@/pages/TableSetupPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 
 export function AppRoutes() {
@@ -50,9 +55,16 @@ export function AppRoutes() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path={PATHS.HOME} element={<HomePage />} />
+          {/* Managers and admins will start on the Dashboard once it is built. */}
+          <Route path={PATHS.HOME} element={<Navigate to={PATHS.POS} replace />} />
+          <Route path={PATHS.POS} element={<NewOrderPage />} />
+          <Route path={PATHS.posOrder(':id')} element={<PosPage />} />
+          <Route path={PATHS.TABLES} element={<TablesPage />} />
+          <Route path={PATHS.ORDERS} element={<OrdersPage />} />
+          <Route path={PATHS.order(':id')} element={<OrderDetailPage />} />
           <Route path={PATHS.LOW_STOCK} element={<LowStockPage />} />
           <Route element={<RoleRoute roles={[ROLES.ADMIN, ROLES.MANAGER]} />}>
+            <Route path={PATHS.TABLE_SETUP} element={<TableSetupPage />} />
             <Route path={PATHS.MENU} element={<MenuPage />} />
             <Route path={PATHS.menuItem(':id')} element={<MenuItemPage />} />
             <Route path={PATHS.STOCK} element={<StockPage />} />
