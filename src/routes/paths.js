@@ -17,4 +17,5 @@ export const PATHS = {
   NEW_PURCHASE: '/purchases/new',
   SUPPLIERS: '/suppliers',
   USERS: '/users',
+  SETTINGS: '/settings',
 }

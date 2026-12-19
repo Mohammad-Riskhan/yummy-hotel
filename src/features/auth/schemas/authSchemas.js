@@ -10,6 +10,11 @@ export const loginSchema = Yup.object({
   password: Yup.string().required('Enter your password.'),
 })
 
+export const approvalSchema = Yup.object({
+  username: Yup.string().trim().required("Enter the manager's username."),
+  password: Yup.string().required("Enter the manager's password."),
+})
+
 export const changePasswordSchema = Yup.object({
   currentPassword: Yup.string().required('Enter your current password.'),
   newPassword: newPasswordRule.notOneOf(

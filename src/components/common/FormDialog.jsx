@@ -17,6 +17,7 @@ export function FormDialog({
   description,
   initialValues,
   validationSchema,
+  validate,
   submitLabel = 'Save',
   closeLabel = 'Cancel',
   onSubmit,
@@ -34,7 +35,7 @@ export function FormDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -42,6 +43,7 @@ export function FormDialog({
         <Formik
           initialValues={initialValues}
           validationSchema={validationSchema}
+          validate={validate}
           onSubmit={handleSubmit}
         >
           <Form className="grid gap-5" noValidate>
