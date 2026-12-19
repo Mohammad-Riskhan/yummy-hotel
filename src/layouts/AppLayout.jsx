@@ -1,12 +1,14 @@
 import { Suspense } from 'react'
 import {
+  ArmchairIcon,
   BookOpenIcon,
   ChevronDownIcon,
-  HouseIcon,
   KeyRoundIcon,
   LogOutIcon,
   PackageIcon,
+  ReceiptTextIcon,
   ShoppingCartIcon,
+  StoreIcon,
   TruckIcon,
   UsersIcon,
   UtensilsIcon,
@@ -32,7 +34,9 @@ const MANAGERS = [ROLES.ADMIN, ROLES.MANAGER]
 
 // Add each new screen here when it is built.
 const NAV_ITEMS = [
-  { to: PATHS.HOME, label: 'Home', icon: HouseIcon, roles: ALL_ROLES },
+  { to: PATHS.POS, label: 'POS', icon: StoreIcon, roles: ALL_ROLES },
+  { to: PATHS.TABLES, label: 'Tables', icon: ArmchairIcon, roles: ALL_ROLES },
+  { to: PATHS.ORDERS, label: 'Orders', icon: ReceiptTextIcon, roles: ALL_ROLES },
   { to: PATHS.MENU, label: 'Menu', icon: BookOpenIcon, roles: MANAGERS },
   { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
   { to: PATHS.PURCHASES, label: 'Purchases', icon: ShoppingCartIcon, roles: MANAGERS },
@@ -58,7 +62,6 @@ export function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === PATHS.HOME}
               className={({ isActive }) =>
                 cn(
                   'flex h-11 items-center gap-3 rounded-lg px-3 font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
