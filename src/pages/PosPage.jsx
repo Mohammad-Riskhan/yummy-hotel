@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { BackLink } from '@/components/common/BackLink'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -6,11 +7,13 @@ import { LoadingState } from '@/components/common/LoadingState'
 import { Button } from '@/components/ui/button'
 import { MenuGrid } from '@/features/orders/components/MenuGrid'
 import { OrderPanel } from '@/features/orders/components/OrderPanel'
+import { OrderPrint } from '@/features/orders/components/OrderPrint'
+import { PaidOrder } from '@/features/orders/components/PaidOrder'
 import { useAddLine, useOrder } from '@/features/orders/hooks/useOrders'
 import { showApiError } from '@/lib/formErrors'
 import { PATHS } from '@/routes/paths'
 
-function Pos({ order }) {
+function OpenOrder({ order, onPrint }) {
   const addLine = useAddLine(order.id)
   const handleAdd = (item, note = null) =>
     addLine.mutateAsync({ menuItemId: item.id, quantity: 1, note }).catch(showApiError)
@@ -24,8 +27,24 @@ function Pos({ order }) {
         </div>
         <MenuGrid onAdd={handleAdd} />
       </div>
-      <OrderPanel order={order} onAdd={handleAdd} />
+      <OrderPanel order={order} onAdd={handleAdd} onPrint={onPrint} />
     </div>
+  )
+}
+
+function Pos({ order }) {
+  // Kept here, because the bill still prints after payment closes the order panel.
+  const [printJob, setPrintJob] = useState(null)
+
+  return (
+    <>
+      {order.status === 'OPEN' ? (
+        <OpenOrder order={order} onPrint={setPrintJob} />
+      ) : (
+        <PaidOrder order={order} onPrint={setPrintJob} />
+      )}
+      <OrderPrint job={printJob} onDone={() => setPrintJob(null)} />
+    </>
   )
 }
 
@@ -55,7 +74,7 @@ export default function PosPage() {
     // Also runs right after cancelling here, ready for the next customer.
     return <Navigate to={PATHS.POS} replace />
   }
-  if (order.data.status !== 'OPEN') {
+  if (order.data.status === 'REFUNDED') {
     return <Navigate to={PATHS.order(id)} replace />
   }
   // The key closes pop-ups when another order opens.

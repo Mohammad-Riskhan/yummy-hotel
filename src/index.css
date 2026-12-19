@@ -146,7 +146,6 @@
   }
   .print-area {
     display: block;
-    width: 72mm;
     color: black;
   }
   @page {

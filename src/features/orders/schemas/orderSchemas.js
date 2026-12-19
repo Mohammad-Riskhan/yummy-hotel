@@ -26,6 +26,19 @@ export const lineSchema = Yup.object({
 
 const reason = text(255).required('Enter a reason.')
 
+export const discountSchema = Yup.object({
+  type: Yup.string().required(),
+  value: decimalRule('Enter the discount.', 2)
+    .moreThan(0, 'Use more than 0.')
+    .when('type', { is: 'PERCENT', then: (rule) => rule.max(100, 'Use at most 100.') }),
+  reason,
+})
+
+export const refundSchema = Yup.object({
+  reason,
+  method: Yup.string().required('Select how the money is returned.'),
+})
+
 export const cancelUnsentSchema = Yup.object({ reason })
 
 export const removeSentSchema = Yup.object({

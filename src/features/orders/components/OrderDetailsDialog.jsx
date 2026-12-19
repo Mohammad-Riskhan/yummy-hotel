@@ -14,7 +14,7 @@ function TableSelect({ currentTableId }) {
 }
 
 /** Details of a new or existing order. The fields depend on its type. */
-export function OrderDetailsDialog({ type, order, title, description, submitLabel, onSubmit, onClose }) {
+export function OrderDetailsDialog({ type, order, usualDeliveryCharge = 0, title, description, submitLabel, onSubmit, onClose }) {
   const delivery = type === 'DELIVERY'
 
   const handleSubmit = ({ tableId, deliveryCharge, ...values }) =>
@@ -33,7 +33,7 @@ export function OrderDetailsDialog({ type, order, title, description, submitLabe
         customerName: order?.customerName ?? '',
         customerPhone: order?.customerPhone ?? '',
         customerAddress: order?.customerAddress ?? '',
-        deliveryCharge: (order?.deliveryCharge ?? 0).toFixed(2),
+        deliveryCharge: (order?.deliveryCharge ?? usualDeliveryCharge).toFixed(2),
       }}
       validationSchema={orderDetailsSchemas[type]}
       submitLabel={submitLabel}

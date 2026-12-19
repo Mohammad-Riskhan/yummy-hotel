@@ -2,6 +2,9 @@ import { axiosClient } from './axiosClient'
 
 const getData = (response) => response.data
 
+const discountPath = (id, lineId) =>
+  lineId ? `/orders/${id}/lines/${lineId}/discount` : `/orders/${id}/discount`
+
 /** Every change returns the whole updated order. */
 export const orderApi = {
   getOrders: (params) => axiosClient.get('/orders', { params }).then(getData),
@@ -17,6 +20,14 @@ export const orderApi = {
     axiosClient.post(`/orders/${id}/lines/${lineId}/void`, values).then(getData),
 
   send: (id) => axiosClient.post(`/orders/${id}/send`).then(getData),
+  // Without a lineId, the discount is for the whole bill.
+  setDiscount: (id, { lineId, ...values }) =>
+    axiosClient.put(discountPath(id, lineId), values).then(getData),
+  removeDiscount: (id, lineId) => axiosClient.delete(discountPath(id, lineId)).then(getData),
+
+  pay: (id, values) => axiosClient.post(`/orders/${id}/pay`, values).then(getData),
+  refund: (id, values) => axiosClient.post(`/orders/${id}/refund`, values).then(getData),
+
   updateDeliveryStatus: (id, status) =>
     axiosClient.put(`/orders/${id}/delivery-status`, { status }).then(getData),
   cancel: (id, values) => axiosClient.post(`/orders/${id}/cancel`, values).then(getData),
