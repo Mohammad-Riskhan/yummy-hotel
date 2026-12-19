@@ -12,6 +12,23 @@ export const useCategories = () =>
 export const useMenuItems = () =>
   useQuery({ queryKey: MENU_ITEMS_KEY, queryFn: menuApi.getMenuItems })
 
+/** What can be ordered now: active items in active categories. */
+export const useSellableMenu = () => {
+  const items = useMenuItems()
+  const categories = useCategories()
+  const activeCategories = categories.data?.filter((category) => category.active) ?? []
+  const activeIds = new Set(activeCategories.map((category) => category.id))
+  const sellable = items.data?.filter((item) => item.active && activeIds.has(item.categoryId)) ?? []
+  const usedIds = new Set(sellable.map((item) => item.categoryId))
+  return {
+    items: sellable,
+    categories: activeCategories.filter((category) => usedIds.has(category.id)),
+    isPending: items.isPending || categories.isPending,
+    error: items.error ?? categories.error,
+    refetch: () => Promise.all([items.refetch(), categories.refetch()]),
+  }
+}
+
 export const useRecipe = (id) =>
   useQuery({ queryKey: recipeKey(id), queryFn: () => menuApi.getRecipe(id) })
 
