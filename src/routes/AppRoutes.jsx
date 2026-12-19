@@ -1,0 +1,54 @@
+import { lazy } from 'react'
+import { Route, Routes } from 'react-router'
+import { ErrorState } from '@/components/common/ErrorState'
+import { LoadingState } from '@/components/common/LoadingState'
+import { useAuth } from '@/features/auth/hooks/useAuth'
+import { AppLayout } from '@/layouts/AppLayout'
+import { AuthLayout } from '@/layouts/AuthLayout'
+import { ROLES } from '@/lib/constants'
+import ChangePasswordPage from '@/pages/ChangePasswordPage'
+import HomePage from '@/pages/HomePage'
+import LoginPage from '@/pages/LoginPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import { PATHS } from './paths'
+import { ProtectedRoute } from './ProtectedRoute'
+import { RoleRoute } from './RoleRoute'
+
+// Admin pages load only when opened.
+const UsersPage = lazy(() => import('@/pages/UsersPage'))
+
+export function AppRoutes() {
+  const { status, retry } = useAuth()
+
+  if (status === 'loading') {
+    return <LoadingState label="Starting Yummy POS" />
+  }
+  if (status === 'offline') {
+    return (
+      <ErrorState
+        message="Cannot connect to the server. Check that it is running and try again."
+        onRetry={retry}
+      />
+    )
+  }
+
+  return (
+    <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path={PATHS.LOGIN} element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path={PATHS.CHANGE_PASSWORD} element={<ChangePasswordPage />} />
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path={PATHS.HOME} element={<HomePage />} />
+          <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
+            <Route path={PATHS.USERS} element={<UsersPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
