@@ -1,5 +1,13 @@
 import { Suspense } from 'react'
-import { ChevronDownIcon, HouseIcon, KeyRoundIcon, LogOutIcon, UsersIcon, UtensilsIcon } from 'lucide-react'
+import {
+  ChevronDownIcon,
+  HouseIcon,
+  KeyRoundIcon,
+  LogOutIcon,
+  PackageIcon,
+  UsersIcon,
+  UtensilsIcon,
+} from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { LoadingState } from '@/components/common/LoadingState'
 import { Button } from '@/components/ui/button'
@@ -16,10 +24,12 @@ import { cn } from '@/lib/utils'
 import { PATHS } from '@/routes/paths'
 
 const ALL_ROLES = Object.values(ROLES)
+const MANAGERS = [ROLES.ADMIN, ROLES.MANAGER]
 
 // Add each new screen here when it is built.
 const NAV_ITEMS = [
   { to: PATHS.HOME, label: 'Home', icon: HouseIcon, roles: ALL_ROLES },
+  { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
 ]
 
