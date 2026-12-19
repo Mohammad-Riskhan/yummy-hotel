@@ -36,7 +36,9 @@ Pages → features → `components/common` and `components/form` → `components
 - API calls go component → feature hook (TanStack Query) → `api/*Api.js` → the shared Axios instance. Components never import Axios.
 - Forms use Formik + Yup with the fields in `components/form`. Do not add React Hook Form, even though shadcn examples may use it.
 - An action that may need a manager goes through `useApproval`: `withApproval((approver) => mutateAsync({ ...values, approver }))`. Do not build another approval pop-up.
-- Printing goes through `OrderPrint` and `PrintArea`, so only the receipt is on the paper.
+- Printing goes through `PrintArea` (bills and tickets through `OrderPrint`, reports through `ReportPrint`), so only that content is on the paper.
+- The backend sends the columns of each report. A new report needs only a line in `features/reports/lib/reportList.js`.
+- For "today" in sales and reports use `getBusinessToday`, not `getToday`, because the business day starts at 4 AM.
 - Totals shown in the UI are only a preview; the backend result is final.
 - The access token stays in memory, never in `localStorage`. Use `localhost`, not `127.0.0.1`, or the refresh cookie is not sent.
 
