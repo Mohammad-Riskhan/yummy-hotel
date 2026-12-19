@@ -20,10 +20,12 @@ import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
 
 // Admin pages load only when opened.
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const MenuItemPage = lazy(() => import('@/pages/MenuItemPage'))
 const MenuPage = lazy(() => import('@/pages/MenuPage'))
 const PurchaseFormPage = lazy(() => import('@/pages/PurchaseFormPage'))
 const PurchasesPage = lazy(() => import('@/pages/PurchasesPage'))
+const ReportPage = lazy(() => import('@/pages/ReportPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const StockMovementsPage = lazy(() => import('@/pages/StockMovementsPage'))
 const StockPage = lazy(() => import('@/pages/StockPage'))
@@ -32,7 +34,7 @@ const TableSetupPage = lazy(() => import('@/pages/TableSetupPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 
 export function AppRoutes() {
-  const { status, retry } = useAuth()
+  const { user, status, retry } = useAuth()
 
   if (status === 'loading') {
     return <LoadingState label="Starting Yummy POS" />
@@ -56,8 +58,10 @@ export function AppRoutes() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          {/* Managers and admins will start on the Dashboard once it is built. */}
-          <Route path={PATHS.HOME} element={<Navigate to={PATHS.POS} replace />} />
+          <Route
+            path={PATHS.HOME}
+            element={<Navigate to={user?.role === ROLES.CASHIER ? PATHS.POS : PATHS.DASHBOARD} replace />}
+          />
           <Route path={PATHS.POS} element={<NewOrderPage />} />
           <Route path={PATHS.posOrder(':id')} element={<PosPage />} />
           <Route path={PATHS.TABLES} element={<TablesPage />} />
@@ -65,6 +69,9 @@ export function AppRoutes() {
           <Route path={PATHS.order(':id')} element={<OrderDetailPage />} />
           <Route path={PATHS.LOW_STOCK} element={<LowStockPage />} />
           <Route element={<RoleRoute roles={[ROLES.ADMIN, ROLES.MANAGER]} />}>
+            <Route path={PATHS.DASHBOARD} element={<DashboardPage />} />
+            <Route path={PATHS.REPORTS} element={<Navigate to={PATHS.report('sales')} replace />} />
+            <Route path={PATHS.report(':name')} element={<ReportPage />} />
             <Route path={PATHS.TABLE_SETUP} element={<TableSetupPage />} />
             <Route path={PATHS.MENU} element={<MenuPage />} />
             <Route path={PATHS.menuItem(':id')} element={<MenuItemPage />} />
