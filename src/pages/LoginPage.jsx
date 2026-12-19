@@ -8,6 +8,12 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { loginSchema } from '@/features/auth/schemas/authSchemas'
 import { PATHS } from '@/routes/paths'
 
+// Filled in only by `npm run dev`, from .env.development.local (never committed or built).
+const INITIAL_VALUES = {
+  username: (import.meta.env.DEV && import.meta.env.VITE_DEV_USERNAME) || '',
+  password: (import.meta.env.DEV && import.meta.env.VITE_DEV_PASSWORD) || '',
+}
+
 export default function LoginPage() {
   const { user, login } = useAuth()
   const [error, setError] = useState(null)
@@ -29,7 +35,7 @@ export default function LoginPage() {
     <>
       <h1 className="mb-6 text-xl font-semibold">Log in</h1>
       <Formik
-        initialValues={{ username: '', password: '' }}
+        initialValues={INITIAL_VALUES}
         validationSchema={loginSchema}
         onSubmit={handleSubmit}
       >
