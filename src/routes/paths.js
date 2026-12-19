@@ -7,5 +7,8 @@ export const PATHS = {
   STOCK: '/stock',
   STOCK_MOVEMENTS: '/stock/movements',
   LOW_STOCK: '/low-stock',
+  PURCHASES: '/purchases',
+  NEW_PURCHASE: '/purchases/new',
+  SUPPLIERS: '/suppliers',
   USERS: '/users',
 }

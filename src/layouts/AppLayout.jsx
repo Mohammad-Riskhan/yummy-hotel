@@ -6,6 +6,8 @@ import {
   KeyRoundIcon,
   LogOutIcon,
   PackageIcon,
+  ShoppingCartIcon,
+  TruckIcon,
   UsersIcon,
   UtensilsIcon,
 } from 'lucide-react'
@@ -33,6 +35,8 @@ const NAV_ITEMS = [
   { to: PATHS.HOME, label: 'Home', icon: HouseIcon, roles: ALL_ROLES },
   { to: PATHS.MENU, label: 'Menu', icon: BookOpenIcon, roles: MANAGERS },
   { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
+  { to: PATHS.PURCHASES, label: 'Purchases', icon: ShoppingCartIcon, roles: MANAGERS },
+  { to: PATHS.SUPPLIERS, label: 'Suppliers', icon: TruckIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
 ]
 
