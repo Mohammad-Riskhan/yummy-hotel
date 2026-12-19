@@ -9,6 +9,7 @@ import { ROLES } from '@/lib/constants'
 import ChangePasswordPage from '@/pages/ChangePasswordPage'
 import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
+import LowStockPage from '@/pages/LowStockPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { PATHS } from './paths'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -17,6 +18,7 @@ import { RoleRoute } from './RoleRoute'
 // Admin pages load only when opened.
 const MenuItemPage = lazy(() => import('@/pages/MenuItemPage'))
 const MenuPage = lazy(() => import('@/pages/MenuPage'))
+const StockMovementsPage = lazy(() => import('@/pages/StockMovementsPage'))
 const StockPage = lazy(() => import('@/pages/StockPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 
@@ -46,10 +48,12 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path={PATHS.HOME} element={<HomePage />} />
+          <Route path={PATHS.LOW_STOCK} element={<LowStockPage />} />
           <Route element={<RoleRoute roles={[ROLES.ADMIN, ROLES.MANAGER]} />}>
             <Route path={PATHS.MENU} element={<MenuPage />} />
             <Route path={PATHS.menuItem(':id')} element={<MenuItemPage />} />
             <Route path={PATHS.STOCK} element={<StockPage />} />
+            <Route path={PATHS.STOCK_MOVEMENTS} element={<StockMovementsPage />} />
           </Route>
           <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
             <Route path={PATHS.USERS} element={<UsersPage />} />
