@@ -18,6 +18,7 @@ export function FormDialog({
   initialValues,
   validationSchema,
   submitLabel = 'Save',
+  closeLabel = 'Cancel',
   onSubmit,
   onClose,
   children,
@@ -48,7 +49,7 @@ export function FormDialog({
             <div className="flex justify-end gap-2">
               <DialogClose asChild>
                 <Button type="button" variant="outline" className="h-11 px-5">
-                  Cancel
+                  {closeLabel}
                 </Button>
               </DialogClose>
               <SubmitButton>{submitLabel}</SubmitButton>
