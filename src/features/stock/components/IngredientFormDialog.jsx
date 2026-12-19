@@ -19,7 +19,7 @@ import { ingredientSchema } from '../schemas/ingredientSchemas'
 
 const getInitialValues = (ingredient) => {
   if (!ingredient) {
-    return { name: '', unit: 'G', reorderLevel: '', reorderUnit: 'KG', cost: '', active: true }
+    return { name: '', unit: 'G', reorderLevel: '', reorderUnit: 'LARGE', cost: '', active: true }
   }
   const reorder = toInputQuantity(ingredient.reorderLevel, ingredient.unit)
   return {
@@ -67,8 +67,8 @@ function UnitDependentFields({ costLocked }) {
 export function IngredientFormDialog({ ingredient, onClose }) {
   const createIngredient = useCreateIngredient()
   const updateIngredient = useUpdateIngredient()
-  // With stock on hand, the cost comes from purchases.
-  const costLocked = Boolean(ingredient) && ingredient.quantity !== 0
+  // With stock on hand, a known cost comes from purchases.
+  const costLocked = Boolean(ingredient) && ingredient.quantity !== 0 && ingredient.averageCost > 0
 
   const handleSubmit = async (values) => {
     const request = toRequest(values)

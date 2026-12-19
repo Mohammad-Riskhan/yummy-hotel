@@ -1,5 +1,5 @@
-import { ArrowLeftIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { BackLink } from '@/components/common/BackLink'
 import { EmptyState } from '@/components/common/EmptyState'
 import { ErrorState } from '@/components/common/ErrorState'
 import { LoadingState } from '@/components/common/LoadingState'
@@ -14,17 +14,6 @@ import { RecipeEditor } from '@/features/menu/components/RecipeEditor'
 import { useMenuItems, useRecipe } from '@/features/menu/hooks/useMenu'
 import { useIngredients } from '@/features/stock/hooks/useIngredients'
 import { PATHS } from '@/routes/paths'
-
-function BackLink() {
-  return (
-    <Button asChild variant="ghost" className="mb-2 -ml-3 h-11 px-3">
-      <Link to={PATHS.MENU}>
-        <ArrowLeftIcon aria-hidden />
-        Menu
-      </Link>
-    </Button>
-  )
-}
 
 function RecipeCard({ item }) {
   const recipe = useRecipe(item.id)
@@ -67,7 +56,7 @@ export default function MenuItemPage() {
   if (!item) {
     return (
       <>
-        <BackLink />
+        <BackLink to={PATHS.MENU}>Menu</BackLink>
         <EmptyState title="This menu item does not exist" />
       </>
     )
@@ -75,7 +64,7 @@ export default function MenuItemPage() {
 
   return (
     <>
-      <BackLink />
+      <BackLink to={PATHS.MENU}>Menu</BackLink>
       <PageHeader
         title={item.name}
         description={

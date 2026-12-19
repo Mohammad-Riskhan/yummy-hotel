@@ -2,9 +2,9 @@ import { Input } from '@/components/ui/input'
 import { FormField } from './FormField'
 
 /** `suffix` is for a unit, e.g. "/ kg". */
-export function MoneyField({ name, label, hint, suffix, ...props }) {
+export function MoneyField({ name, label, hint, hideLabel, suffix, ...props }) {
   return (
-    <FormField name={name} label={label} hint={hint}>
+    <FormField name={name} label={label} hint={hint} hideLabel={hideLabel}>
       {({ field, inputProps }) => (
         <div className="relative">
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground">

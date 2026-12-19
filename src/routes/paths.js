@@ -5,5 +5,10 @@ export const PATHS = {
   MENU: '/menu',
   menuItem: (id) => `/menu/${id}`,
   STOCK: '/stock',
+  STOCK_MOVEMENTS: '/stock/movements',
+  LOW_STOCK: '/low-stock',
+  PURCHASES: '/purchases',
+  NEW_PURCHASE: '/purchases/new',
+  SUPPLIERS: '/suppliers',
   USERS: '/users',
 }

@@ -6,6 +6,8 @@ import {
   KeyRoundIcon,
   LogOutIcon,
   PackageIcon,
+  ShoppingCartIcon,
+  TruckIcon,
   UsersIcon,
   UtensilsIcon,
 } from 'lucide-react'
@@ -19,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { LowStockLink } from '@/features/stock/components/LowStockLink'
 import { ROLE_LABELS, ROLES } from '@/lib/constants'
 import { showApiError } from '@/lib/formErrors'
 import { cn } from '@/lib/utils'
@@ -32,6 +35,8 @@ const NAV_ITEMS = [
   { to: PATHS.HOME, label: 'Home', icon: HouseIcon, roles: ALL_ROLES },
   { to: PATHS.MENU, label: 'Menu', icon: BookOpenIcon, roles: MANAGERS },
   { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
+  { to: PATHS.PURCHASES, label: 'Purchases', icon: ShoppingCartIcon, roles: MANAGERS },
+  { to: PATHS.SUPPLIERS, label: 'Suppliers', icon: TruckIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
 ]
 
@@ -69,7 +74,8 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-end border-b bg-card px-6">
+        <header className="flex h-16 items-center justify-end gap-3 border-b bg-card px-6">
+          <LowStockLink />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-11 gap-3 px-3">

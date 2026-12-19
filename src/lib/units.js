@@ -1,27 +1,28 @@
 import { formatMoney } from './formatMoney'
 
 // The backend stores g, ml and pieces. People may enter kg and litres.
-// `options` are the units a person can type in; cost is always shown per `costUnit`.
+// `options` are the units a person can type in: BASE, or LARGE for kg and litres.
+// Cost is always shown per `costUnit`.
 const UNITS = {
   G: {
     label: 'Weight (g, kg)',
     options: [
-      { value: 'G', label: 'g', factor: 1 },
-      { value: 'KG', label: 'kg', factor: 1000 },
+      { value: 'BASE', label: 'g', factor: 1 },
+      { value: 'LARGE', label: 'kg', factor: 1000 },
     ],
     costUnit: { label: 'kg', factor: 1000 },
   },
   ML: {
     label: 'Volume (ml, L)',
     options: [
-      { value: 'ML', label: 'ml', factor: 1 },
-      { value: 'L', label: 'L', factor: 1000 },
+      { value: 'BASE', label: 'ml', factor: 1 },
+      { value: 'LARGE', label: 'L', factor: 1000 },
     ],
     costUnit: { label: 'L', factor: 1000 },
   },
   PCS: {
     label: 'Pieces',
-    options: [{ value: 'PCS', label: 'pcs', factor: 1 }],
+    options: [{ value: 'BASE', label: 'pcs', factor: 1 }],
     costUnit: { label: 'piece', factor: 1 },
   },
 }
@@ -31,18 +32,18 @@ export const UNIT_OPTIONS = Object.entries(UNITS).map(([value, { label }]) => ({
 /** Units a person can type in for a base unit (G, ML or PCS). */
 export const getInputUnits = (unit) => UNITS[unit].options
 
-/** Falls back to the base unit, e.g. after the ingredient changes from grams to pieces. */
+/** Falls back to the base unit, because pieces have no larger unit. */
 export const findInputUnit = (unit, inputUnit) =>
   UNITS[unit].options.find((option) => option.value === inputUnit) ?? UNITS[unit].options[0]
 
 // Rounding removes floating point noise such as 0.1 × 3 = 0.30000000000000004.
 const round = (value, places) => Number(value.toFixed(places))
 
-/** ('1.5', 'G', 'KG') → 1500 */
+/** ('1.5', 'G', 'LARGE') → 1500 */
 export const toBaseQuantity = (value, unit, inputUnit) =>
   round(Number(value) * findInputUnit(unit, inputUnit).factor, 3)
 
-/** (1500, 'G') → { value: '1.5', inputUnit: 'KG' } */
+/** (1500, 'G') → { value: '1.5', inputUnit: 'LARGE' } */
 export const toInputQuantity = (quantity, unit) => {
   const { options } = UNITS[unit]
   const option = Math.abs(quantity) >= 1000 ? options.at(-1) : options[0]
