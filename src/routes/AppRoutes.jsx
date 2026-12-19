@@ -24,6 +24,7 @@ const MenuItemPage = lazy(() => import('@/pages/MenuItemPage'))
 const MenuPage = lazy(() => import('@/pages/MenuPage'))
 const PurchaseFormPage = lazy(() => import('@/pages/PurchaseFormPage'))
 const PurchasesPage = lazy(() => import('@/pages/PurchasesPage'))
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const StockMovementsPage = lazy(() => import('@/pages/StockMovementsPage'))
 const StockPage = lazy(() => import('@/pages/StockPage'))
 const SuppliersPage = lazy(() => import('@/pages/SuppliersPage'))
@@ -75,6 +76,7 @@ export function AppRoutes() {
           </Route>
           <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
             <Route path={PATHS.USERS} element={<UsersPage />} />
+            <Route path={PATHS.SETTINGS} element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

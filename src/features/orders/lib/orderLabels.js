@@ -24,6 +24,9 @@ export const DELIVERY_STATUSES = {
   DELIVERED: { label: 'Delivered', tone: 'success' },
 }
 
+/** "Discount 5%" or "Discount" */
+export const getDiscountLabel = ({ type, value }) => (type === 'PERCENT' ? `Discount ${value}%` : 'Discount')
+
 /** "Table 4", "Takeaway, Nimal" or "Delivery, Ali" */
 export const getOrderTitle = ({ type, tableName, customerName }) =>
   [tableName ?? ORDER_TYPES[type].label, customerName].filter(Boolean).join(', ')

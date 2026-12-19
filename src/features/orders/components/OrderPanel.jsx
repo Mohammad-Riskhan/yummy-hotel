@@ -1,12 +1,23 @@
 import { useState } from 'react'
-import { ChefHatIcon, Loader2Icon, PencilIcon, PrinterIcon } from 'lucide-react'
+import {
+  BanknoteIcon,
+  ChefHatIcon,
+  EllipsisIcon,
+  Loader2Icon,
+  PencilIcon,
+  PercentIcon,
+  PrinterIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/common/EmptyState'
-import { MoneyText } from '@/components/common/MoneyText'
-import { PrintArea } from '@/components/common/PrintArea'
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/features/auth/hooks/useAuth'
-import { ROLES } from '@/lib/constants'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { showApiError } from '@/lib/formErrors'
 import {
   useIsOrderSaving,
@@ -19,41 +30,47 @@ import { getLastTicketLines } from '../lib/kitchenTicket'
 import { getOrderTitle } from '../lib/orderLabels'
 import { CancelOrderDialog } from './CancelOrderDialog'
 import { DeliveryStatusControl } from './DeliveryStatusControl'
-import { KitchenTicket } from './KitchenTicket'
+import { DiscountDialog } from './DiscountDialog'
 import { LineDialog } from './LineDialog'
 import { OrderDetailsDialog } from './OrderDetailsDialog'
 import { NewLineRow, SentLineRow } from './OrderLineRow'
+import { OrderTotals } from './OrderTotals'
+import { PaymentDialog } from './PaymentDialog'
 import { ShortageWarning } from './ShortageWarning'
 import { VoidLineDialog } from './VoidLineDialog'
 
-/** The current order: lines, total and actions. `onAdd` is shared with the menu. */
-export function OrderPanel({ order, onAdd }) {
-  const { user } = useAuth()
+/**
+ * The current order: lines, total and actions. `onAdd` is shared with the menu.
+ * `onPrint` receives a job for OrderPrint.
+ */
+export function OrderPanel({ order, onAdd, onPrint }) {
   const saving = useIsOrderSaving(order.id)
   const sendOrder = useSendOrder(order.id)
   const updateOrder = useUpdateOrder(order.id)
   const updateLine = useUpdateLine(order.id)
   const removeLine = useRemoveLine(order.id)
-  // { type: 'details' | 'cancel' | 'line' | 'void', line? }
+  // { type: 'details' | 'cancel' | 'line' | 'void' | 'discount' | 'pay', line? }
   const [dialog, setDialog] = useState(null)
-  // { order, lines, copy } while a kitchen ticket is printing
-  const [ticket, setTicket] = useState(null)
   const closeDialog = () => setDialog(null)
 
   const newLines = order.lines.filter((line) => line.status === 'NEW')
   const kitchenLines = order.lines.filter((line) => line.status !== 'NEW')
   const lastTicketLines = getLastTicketLines(order)
-  const canVoid = user.role !== ROLES.CASHIER
+  const hasItems = newLines.length > 0 || lastTicketLines.length > 0
 
   const handleSend = async () => {
     try {
       const sent = await sendOrder.mutateAsync()
       toast.success('Sent to the kitchen.')
-      setTicket({ order: sent, lines: getLastTicketLines(sent), copy: false })
+      onPrint({ order: sent, ticketLines: getLastTicketLines(sent) })
     } catch (error) {
       showApiError(error)
     }
   }
+
+  // Paying also sends the new lines, so their ticket prints with the bill.
+  const handlePaid = (paid) =>
+    onPrint({ order: paid, ticketLines: newLines.length > 0 ? getLastTicketLines(paid) : [], bill: true })
 
   return (
     <section aria-label="Current order" className="flex min-h-0 w-96 shrink-0 flex-col rounded-xl border bg-card">
@@ -102,6 +119,7 @@ export function OrderPanel({ order, onAdd }) {
                 }
                 onRemove={() => removeLine.mutateAsync(line.id).catch(showApiError)}
                 onEdit={() => setDialog({ type: 'line', line })}
+                onDiscount={() => setDialog({ type: 'discount', line })}
               />
             ))}
           </ul>
@@ -114,7 +132,8 @@ export function OrderPanel({ order, onAdd }) {
                 <SentLineRow
                   key={line.id}
                   line={line}
-                  onVoid={canVoid ? () => setDialog({ type: 'void', line }) : undefined}
+                  onDiscount={() => setDialog({ type: 'discount', line })}
+                  onVoid={() => setDialog({ type: 'void', line })}
                 />
               ))}
             </ul>
@@ -124,37 +143,75 @@ export function OrderPanel({ order, onAdd }) {
 
       <footer className="grid gap-3 border-t p-4">
         <ShortageWarning shortages={order.shortages} />
-        {order.deliveryCharge > 0 && (
-          <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Delivery charge</span>
-            <MoneyText amount={order.deliveryCharge} />
-          </div>
-        )}
-        <div className="flex items-baseline justify-between text-xl font-semibold">
-          <span>Total</span>
-          <MoneyText amount={order.total} />
-        </div>
-        <Button className="h-14 text-base" disabled={newLines.length === 0 || saving} onClick={handleSend}>
-          {sendOrder.isPending ? (
-            <Loader2Icon className="size-5 animate-spin" aria-hidden />
-          ) : (
-            <ChefHatIcon className="size-5" aria-hidden />
-          )}
-          Send to kitchen
-        </Button>
+        <OrderTotals order={order} />
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="outline"
+            className="h-14 border-primary text-base text-primary"
+            disabled={newLines.length === 0 || saving}
+            onClick={handleSend}
+          >
+            {sendOrder.isPending ? (
+              <Loader2Icon className="size-5 animate-spin" aria-hidden />
+            ) : (
+              <ChefHatIcon className="size-5" aria-hidden />
+            )}
+            Send to kitchen
+          </Button>
+          <Button
+            className="h-14 text-base"
+            disabled={!hasItems || saving}
+            onClick={() => setDialog({ type: 'pay' })}
+          >
+            <BanknoteIcon className="size-5" aria-hidden />
+            Pay
+          </Button>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <Button
+            variant="outline"
             className="h-11"
-            disabled={lastTicketLines.length === 0}
-            onClick={() => setTicket({ order, lines: lastTicketLines, copy: true })}
+            disabled={!hasItems}
+            onClick={() => setDialog({ type: 'discount' })}
+          >
+            <PercentIcon aria-hidden />
+            Discount
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11"
+            disabled={!hasItems || saving}
+            onClick={() => onPrint({ order, bill: true })}
           >
             <PrinterIcon aria-hidden />
-            Reprint ticket
+            Print bill
           </Button>
-          <Button variant="destructive" className="h-11" onClick={() => setDialog({ type: 'cancel' })}>
-            Cancel order
-          </Button>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="h-11">
+                <EllipsisIcon aria-hidden />
+                More
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuItem
+                className="h-11"
+                disabled={lastTicketLines.length === 0}
+                onSelect={() => onPrint({ order, ticketLines: lastTicketLines, copy: true })}
+              >
+                <ChefHatIcon aria-hidden />
+                Reprint kitchen ticket
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="h-11"
+                variant="destructive"
+                onSelect={() => setDialog({ type: 'cancel' })}
+              >
+                <Trash2Icon aria-hidden />
+                Cancel order
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </footer>
 
@@ -172,13 +229,12 @@ export function OrderPanel({ order, onAdd }) {
         />
       )}
       {dialog?.type === 'line' && <LineDialog order={order} line={dialog.line} onClose={closeDialog} />}
+      {dialog?.type === 'discount' && (
+        <DiscountDialog order={order} line={dialog.line} onClose={closeDialog} />
+      )}
+      {dialog?.type === 'pay' && <PaymentDialog order={order} onPaid={handlePaid} onClose={closeDialog} />}
       {dialog?.type === 'void' && <VoidLineDialog order={order} line={dialog.line} onClose={closeDialog} />}
       {dialog?.type === 'cancel' && <CancelOrderDialog order={order} onClose={closeDialog} />}
-      {ticket && (
-        <PrintArea onDone={() => setTicket(null)}>
-          <KitchenTicket {...ticket} />
-        </PrintArea>
-      )}
     </section>
   )
 }

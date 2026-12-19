@@ -7,12 +7,14 @@ import { OrderDetailsDialog } from '@/features/orders/components/OrderDetailsDia
 import { TableGrid } from '@/features/orders/components/TableGrid'
 import { useCreateOrder } from '@/features/orders/hooks/useOrders'
 import { ORDER_TYPES } from '@/features/orders/lib/orderLabels'
+import { useSettings } from '@/features/settings/hooks/useSettings'
 import { showApiError } from '@/lib/formErrors'
 import { PATHS } from '@/routes/paths'
 
 export default function NewOrderPage() {
   const createOrder = useCreateOrder()
   const navigate = useNavigate()
+  const settings = useSettings()
   const [enteringDelivery, setEnteringDelivery] = useState(false)
 
   const startOrder = async (values) => {
@@ -38,7 +40,11 @@ export default function NewOrderPage() {
               <TakeawayIcon className="size-5" aria-hidden />
               Takeaway
             </Button>
-            <Button className="h-14 px-6 text-base" onClick={() => setEnteringDelivery(true)}>
+            <Button
+              className="h-14 px-6 text-base"
+              disabled={settings.isPending}
+              onClick={() => setEnteringDelivery(true)}
+            >
               <DeliveryIcon className="size-5" aria-hidden />
               Delivery
             </Button>
@@ -64,6 +70,7 @@ export default function NewOrderPage() {
       {enteringDelivery && (
         <OrderDetailsDialog
           type="DELIVERY"
+          usualDeliveryCharge={settings.data?.deliveryCharge}
           title="New delivery"
           description="Where should the food go?"
           submitLabel="Start order"

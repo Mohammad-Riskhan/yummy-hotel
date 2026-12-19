@@ -7,6 +7,7 @@ import {
   LogOutIcon,
   PackageIcon,
   ReceiptTextIcon,
+  SettingsIcon,
   ShoppingCartIcon,
   StoreIcon,
   TruckIcon,
@@ -22,6 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ApprovalProvider } from '@/features/auth/components/ApprovalProvider'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { LowStockLink } from '@/features/stock/components/LowStockLink'
 import { ROLE_LABELS, ROLES } from '@/lib/constants'
@@ -42,6 +44,7 @@ const NAV_ITEMS = [
   { to: PATHS.PURCHASES, label: 'Purchases', icon: ShoppingCartIcon, roles: MANAGERS },
   { to: PATHS.SUPPLIERS, label: 'Suppliers', icon: TruckIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
+  { to: PATHS.SETTINGS, label: 'Settings', icon: SettingsIcon, roles: [ROLES.ADMIN] },
 ]
 
 export function AppLayout() {
@@ -105,7 +108,9 @@ export function AppLayout() {
         </header>
         <main className="flex-1 p-6">
           <Suspense fallback={<LoadingState />}>
-            <Outlet />
+            <ApprovalProvider>
+              <Outlet />
+            </ApprovalProvider>
           </Suspense>
         </main>
       </div>
