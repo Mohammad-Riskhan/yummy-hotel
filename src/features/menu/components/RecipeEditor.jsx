@@ -7,6 +7,7 @@ import { QuantityField } from '@/components/form/QuantityField'
 import { SelectField } from '@/components/form/SelectField'
 import { SubmitButton } from '@/components/form/SubmitButton'
 import { Button } from '@/components/ui/button'
+import { getIngredientOptions } from '@/features/stock/lib/ingredientOptions'
 import { showApiError } from '@/lib/formErrors'
 import { formatUnitCost, toBaseQuantity, toInputQuantity } from '@/lib/units'
 import { useUpdateRecipe } from '../hooks/useMenu'
@@ -58,14 +59,6 @@ export function RecipeEditor({ item, recipe, ingredients }) {
           const ingredient = byId.get(line.ingredientId)
           return { ingredient, cost: getLineCost(line, ingredient) }
         })
-        const usedIds = new Set(lines.map((line) => line.ingredientId))
-        const getOptions = (line) =>
-          ingredients
-            .filter(({ id, active }) => {
-              const value = String(id)
-              return value === line.ingredientId || (active && !usedIds.has(value))
-            })
-            .map((ingredient) => ({ value: String(ingredient.id), label: ingredient.name }))
 
         return (
           <Form className="grid gap-5" noValidate>
@@ -92,7 +85,7 @@ export function RecipeEditor({ item, recipe, ingredients }) {
                         name={`lines[${index}].ingredientId`}
                         label="Ingredient"
                         hideLabel={index > 0}
-                        options={getOptions(line)}
+                        options={getIngredientOptions(ingredients, lines, line.ingredientId)}
                         placeholder="Select an ingredient"
                         hint={
                           rows[index].ingredient &&
@@ -129,7 +122,7 @@ export function RecipeEditor({ item, recipe, ingredients }) {
                     type="button"
                     variant="outline"
                     className="h-11 justify-self-start px-4"
-                    onClick={() => push({ ingredientId: '', quantity: '', quantityUnit: 'G' })}
+                    onClick={() => push({ ingredientId: '', quantity: '', quantityUnit: 'BASE' })}
                   >
                     <PlusIcon aria-hidden />
                     Add ingredient
