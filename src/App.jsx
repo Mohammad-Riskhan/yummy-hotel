@@ -12,7 +12,7 @@ export default function App() {
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>
-        <Toaster theme="light" position="top-center" />
+        <Toaster theme="light" position="bottom-left" />
       </AuthProvider>
     </QueryClientProvider>
   )

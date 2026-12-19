@@ -11,7 +11,7 @@ export default function HomePage() {
       <div className="rounded-xl border bg-card">
         <EmptyState
           title="You are logged in"
-          description="The menu, orders and reports will appear here as they are built."
+          description="Orders and reports will appear here as they are built."
         />
       </div>
     </>
