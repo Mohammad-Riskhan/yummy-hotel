@@ -2,6 +2,7 @@ export const PATHS = {
   HOME: '/',
   LOGIN: '/login',
   CHANGE_PASSWORD: '/change-password',
+  DASHBOARD: '/dashboard',
   POS: '/pos',
   posOrder: (id) => `/pos/${id}`,
   TABLES: '/tables',
@@ -16,6 +17,8 @@ export const PATHS = {
   PURCHASES: '/purchases',
   NEW_PURCHASE: '/purchases/new',
   SUPPLIERS: '/suppliers',
+  REPORTS: '/reports',
+  report: (name) => `/reports/${name}`,
   USERS: '/users',
   SETTINGS: '/settings',
 }

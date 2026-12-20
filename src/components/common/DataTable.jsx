@@ -3,6 +3,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -16,8 +17,9 @@ const SKELETON_ROWS = [1, 2, 3, 4]
  * List with loading, error and empty states.
  * `columns` is a list of { key, header, cell: (row) => node, align?: 'right' }.
  * `query` is a TanStack Query result whose data is a list of rows with an id.
+ * `footer` is an optional list with one node per column, for totals.
  */
-export function DataTable({ columns, query, empty }) {
+export function DataTable({ columns, query, empty, footer }) {
   if (query.isError) {
     return (
       <div className="rounded-xl border bg-card">
@@ -61,6 +63,17 @@ export function DataTable({ columns, query, empty }) {
                 </TableRow>
               ))}
         </TableBody>
+        {footer && (
+          <TableFooter>
+            <TableRow>
+              {columns.map((column, index) => (
+                <TableCell key={column.key} className={cn('h-12 font-semibold', alignment(column))}>
+                  {footer[index]}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        )}
       </Table>
       {query.data?.length === 0 && empty}
     </div>

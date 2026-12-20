@@ -2,8 +2,10 @@ import { Suspense } from 'react'
 import {
   ArmchairIcon,
   BookOpenIcon,
+  ChartColumnIcon,
   ChevronDownIcon,
   KeyRoundIcon,
+  LayoutDashboardIcon,
   LogOutIcon,
   PackageIcon,
   ReceiptTextIcon,
@@ -36,6 +38,7 @@ const MANAGERS = [ROLES.ADMIN, ROLES.MANAGER]
 
 // Add each new screen here when it is built.
 const NAV_ITEMS = [
+  { to: PATHS.DASHBOARD, label: 'Dashboard', icon: LayoutDashboardIcon, roles: MANAGERS },
   { to: PATHS.POS, label: 'POS', icon: StoreIcon, roles: ALL_ROLES },
   { to: PATHS.TABLES, label: 'Tables', icon: ArmchairIcon, roles: ALL_ROLES },
   { to: PATHS.ORDERS, label: 'Orders', icon: ReceiptTextIcon, roles: ALL_ROLES },
@@ -43,6 +46,7 @@ const NAV_ITEMS = [
   { to: PATHS.STOCK, label: 'Stock', icon: PackageIcon, roles: MANAGERS },
   { to: PATHS.PURCHASES, label: 'Purchases', icon: ShoppingCartIcon, roles: MANAGERS },
   { to: PATHS.SUPPLIERS, label: 'Suppliers', icon: TruckIcon, roles: MANAGERS },
+  { to: PATHS.REPORTS, label: 'Reports', icon: ChartColumnIcon, roles: MANAGERS },
   { to: PATHS.USERS, label: 'Users', icon: UsersIcon, roles: [ROLES.ADMIN] },
   { to: PATHS.SETTINGS, label: 'Settings', icon: SettingsIcon, roles: [ROLES.ADMIN] },
 ]

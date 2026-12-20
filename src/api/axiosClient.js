@@ -28,7 +28,9 @@ const toApiError = (error) => {
     code: data?.code ?? 'NETWORK_ERROR',
     message:
       data?.message ??
-      'Cannot connect to the server. Check that it is running and try again.',
+      (error.response
+        ? 'Something went wrong. Try again.'
+        : 'Cannot connect to the server. Check that it is running and try again.'),
     fieldErrors: data?.fieldErrors ?? {},
   }
 }
