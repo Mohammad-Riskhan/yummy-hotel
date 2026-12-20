@@ -8,10 +8,11 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { loginSchema } from '@/features/auth/schemas/authSchemas'
 import { PATHS } from '@/routes/paths'
 
-// Filled in only by `npm run dev`, from .env.development.local (never committed or built).
+// Optional, from .env.development.local or .env.production.local (never committed).
+// In a production build, anyone who can open the app can read these values.
 const INITIAL_VALUES = {
-  username: (import.meta.env.DEV && import.meta.env.VITE_DEV_USERNAME) || '',
-  password: (import.meta.env.DEV && import.meta.env.VITE_DEV_PASSWORD) || '',
+  username: import.meta.env.VITE_LOGIN_USERNAME ?? '',
+  password: import.meta.env.VITE_LOGIN_PASSWORD ?? '',
 }
 
 export default function LoginPage() {
