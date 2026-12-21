@@ -28,6 +28,7 @@ There is no test runner yet (Vitest is planned).
 - Run `npm run lint` and `npm run build` before committing.
 - Merge finished features into `development`. `main` receives only tested releases from `development`.
 - Do not rewrite history that has been pushed.
+- A push to `development` runs the checks on GitHub, and a push to `main` also updates the public demo (`.github/workflows/ci-cd.yml`).
 
 ## Architecture
 

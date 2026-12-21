@@ -1,0 +1,62 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://yummybk.riskhan.me/api
+          # The website is a public demo, so its login is filled in. Never put a real password here.
+          VITE_LOGIN_USERNAME: admin
+          VITE_LOGIN_PASSWORD: admin
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: website
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Deploy to the demo website
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: deploy
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: website
+          path: dist
+      - name: Send the new website to the server
+        env:
+          # SERVER is the known_hosts line: "IP ssh-ed25519 AAAA..."
+          SERVER: ${{ secrets.SERVER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SERVER" > ~/.ssh/known_hosts
+          (umask 077; printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/key)
+          tar -C dist -czf website.tar.gz .
+          ssh -i ~/.ssh/key -o IdentitiesOnly=yes "yummydeploy@${SERVER%% *}" < website.tar.gz
