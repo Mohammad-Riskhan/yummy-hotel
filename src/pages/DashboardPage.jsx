@@ -48,7 +48,8 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" description={today ? `Today, ${formatDate(today)}` : 'Today'} />
-      <div className="mb-4 grid grid-cols-5 gap-4">
+      {/* On a phone net sales gets a full row, so five cards fill the grid evenly. */}
+      <div className="mb-4 grid grid-cols-2 gap-3 *:first:col-span-2 sm:grid-cols-3 sm:gap-4 sm:*:first:col-span-1 xl:grid-cols-5">
         <StatCard label="Net sales" value={showMoney(netSales)} note="After refunds" />
         <StatCard label="Paid orders" value={orders?.toLocaleString('en-LK')} />
         <StatCard label="Average bill" value={showMoney(averageBill)} />
@@ -64,7 +65,7 @@ export default function DashboardPage() {
           />
         </Link>
       </div>
-      <div className="grid grid-cols-[3fr_2fr] items-start gap-4">
+      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
         <Card className="overflow-visible">
           <CardHeader>
             <CardTitle>Net sales, last {CHART_DAYS} days (Rs.)</CardTitle>

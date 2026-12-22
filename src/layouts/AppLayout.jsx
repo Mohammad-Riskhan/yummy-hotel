@@ -1,12 +1,14 @@
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import {
   ArmchairIcon,
   BookOpenIcon,
   ChartColumnIcon,
   ChevronDownIcon,
+  CircleUserIcon,
   KeyRoundIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  MenuIcon,
   PackageIcon,
   ReceiptTextIcon,
   SettingsIcon,
@@ -15,6 +17,7 @@ import {
   TruckIcon,
   UsersIcon,
   UtensilsIcon,
+  XIcon,
 } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { LoadingState } from '@/components/common/LoadingState'
@@ -25,6 +28,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 import { ApprovalProvider } from '@/features/auth/components/ApprovalProvider'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { LowStockLink } from '@/features/stock/components/LowStockLink'
@@ -51,50 +62,98 @@ const NAV_ITEMS = [
   { to: PATHS.SETTINGS, label: 'Settings', icon: SettingsIcon, roles: [ROLES.ADMIN] },
 ]
 
+function Brand() {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
+        <UtensilsIcon className="size-4" aria-hidden />
+      </span>
+      <span className="font-semibold">Yummy POS</span>
+    </div>
+  )
+}
+
+function MainNav({ role, onNavigate }) {
+  return (
+    <nav aria-label="Main" className="grid gap-1">
+      {NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            cn(
+              'flex h-11 items-center gap-3 rounded-lg px-3 font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
+              isActive ? 'bg-accent text-primary' : 'text-muted-foreground hover:bg-muted',
+            )
+          }
+        >
+          <item.icon className="size-5" aria-hidden />
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
+/** Below laptop width the menu slides in from the left, so the screen keeps its full width. */
+function MobileNav({ role }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" className="size-11 lg:hidden" aria-label="Open the menu">
+          <MenuIcon className="size-5" aria-hidden />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" showCloseButton={false} className="w-72 gap-0 overflow-y-auto bg-sidebar p-3">
+        <div className="mb-4 flex items-center justify-between pl-2">
+          <SheetTitle asChild>
+            <div>
+              <Brand />
+            </div>
+          </SheetTitle>
+          <SheetClose asChild>
+            <Button variant="ghost" className="size-11" aria-label="Close the menu">
+              <XIcon className="size-5" aria-hidden />
+            </Button>
+          </SheetClose>
+        </div>
+        <SheetDescription className="sr-only">Go to another screen.</SheetDescription>
+        <MainNav role={role} onNavigate={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
+  )
+}
+
 export function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   return (
     <div className="flex min-h-svh">
-      <aside className="sticky top-0 flex h-svh w-56 shrink-0 flex-col border-r bg-sidebar p-3">
-        <div className="mb-6 flex items-center gap-3 px-2 pt-2">
-          <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <UtensilsIcon className="size-4" aria-hidden />
-          </span>
-          <span className="font-semibold">Yummy POS</span>
+      <aside className="sticky top-0 hidden h-svh w-56 shrink-0 flex-col overflow-y-auto border-r bg-sidebar p-3 lg:flex">
+        <div className="mb-6 px-2 pt-2">
+          <Brand />
         </div>
-        <nav aria-label="Main" className="grid gap-1">
-          {NAV_ITEMS.filter((item) => item.roles.includes(user.role)).map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  'flex h-11 items-center gap-3 rounded-lg px-3 font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50',
-                  isActive ? 'bg-accent text-primary' : 'text-muted-foreground hover:bg-muted',
-                )
-              }
-            >
-              <item.icon className="size-5" aria-hidden />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+        <MainNav role={user.role} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-end gap-3 border-b bg-card px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-end gap-1 border-b bg-card px-2 sm:gap-3 sm:px-6 lg:static">
+          <MobileNav role={user.role} />
+          <span className="mr-auto min-w-0 truncate font-semibold lg:hidden">Yummy POS</span>
           <LowStockLink />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-11 gap-3 px-3">
-                <span className="text-right leading-tight">
+              <Button variant="ghost" className="h-11 gap-3 px-3" aria-label={`${user.fullName}, account menu`}>
+                <span className="hidden text-right leading-tight sm:block">
                   <span className="block">{user.fullName}</span>
                   <span className="block text-xs font-normal text-muted-foreground">
                     {ROLE_LABELS[user.role]}
                   </span>
                 </span>
+                <CircleUserIcon className="size-5 sm:hidden" aria-hidden />
                 <ChevronDownIcon aria-hidden />
               </Button>
             </DropdownMenuTrigger>
@@ -110,7 +169,7 @@ export function AppLayout() {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           <Suspense fallback={<LoadingState />}>
             <ApprovalProvider>
               <Outlet />

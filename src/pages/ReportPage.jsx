@@ -122,7 +122,7 @@ function Report({ definition, settings }) {
           label="Report"
           value={name}
           options={REPORT_OPTIONS}
-          className="w-72"
+          className="w-full sm:w-72"
           onChange={(value) => navigate({ pathname: PATHS.report(value), search: params.toString() })}
         />
         {definition.byMonth && (

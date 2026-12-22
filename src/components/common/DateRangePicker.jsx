@@ -47,7 +47,7 @@ export function DateRangePicker({ from, to, today, onChange }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div role="group" aria-label="Dates" className="flex gap-1">
+      <div role="group" aria-label="Dates" className="flex flex-wrap gap-1">
         {shortcuts.map((shortcut) => {
           const active = shortcut.from === from && shortcut.to === to
           return (

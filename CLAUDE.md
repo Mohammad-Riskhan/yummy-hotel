@@ -53,6 +53,6 @@ Pages → features → `components/common` and `components/form` → `components
 - Confirm destructive actions such as void, cancel and refund, and name exactly what will change.
 - Never show status by colour alone; add text or an icon. Meet WCAG AA contrast.
 - Keep animation short and useful, and respect `prefers-reduced-motion`.
-- Layouts must work from 1366 × 768 upwards.
+- Layouts must work from 360 px phones to large screens, with no sideways page scroll (wide tables scroll inside their box). Below `lg` (1024 px) the side menu is a slide-in menu; below `md` (768 px) the POS shows the menu or the order, not both. Build mobile-first: base classes for phones, then `sm:`, `md:`, `lg:`.
 - Show money as `Rs. 2,337.00`, right-aligned in tables.
 - No CDN fonts, icons or scripts, because the app works offline.
