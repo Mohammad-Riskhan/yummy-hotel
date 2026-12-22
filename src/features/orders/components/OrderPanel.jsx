@@ -6,6 +6,7 @@ import {
   Loader2Icon,
   PencilIcon,
   PercentIcon,
+  PlusIcon,
   PrinterIcon,
   Trash2Icon,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { showApiError } from '@/lib/formErrors'
+import { cn } from '@/lib/utils'
 import {
   useIsOrderSaving,
   useRemoveLine,
@@ -41,9 +43,9 @@ import { VoidLineDialog } from './VoidLineDialog'
 
 /**
  * The current order: lines, total and actions. `onAdd` is shared with the menu.
- * `onPrint` receives a job for OrderPrint.
+ * `onPrint` receives a job for OrderPrint. `onShowMenu` goes back to the menu on phones.
  */
-export function OrderPanel({ order, onAdd, onPrint }) {
+export function OrderPanel({ order, onAdd, onPrint, onShowMenu, className }) {
   const saving = useIsOrderSaving(order.id)
   const sendOrder = useSendOrder(order.id)
   const updateOrder = useUpdateOrder(order.id)
@@ -73,8 +75,15 @@ export function OrderPanel({ order, onAdd, onPrint }) {
     onPrint({ order: paid, ticketLines: newLines.length > 0 ? getLastTicketLines(paid) : [], bill: true })
 
   return (
-    <section aria-label="Current order" className="flex min-h-0 w-96 shrink-0 flex-col rounded-xl border bg-card">
+    <section
+      aria-label="Current order"
+      className={cn('flex min-h-0 w-full shrink-0 flex-col rounded-xl border bg-card md:w-80 lg:w-96', className)}
+    >
       <header className="border-b p-4">
+        <Button variant="outline" className="mb-3 h-11 w-full md:hidden" onClick={onShowMenu}>
+          <PlusIcon aria-hidden />
+          Add items from the menu
+        </Button>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-semibold">{getOrderTitle(order)}</h1>
@@ -102,7 +111,7 @@ export function OrderPanel({ order, onAdd, onPrint }) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
         {order.lines.length === 0 && (
-          <EmptyState title="No items yet" description="Tap an item on the left to add it." />
+          <EmptyState title="No items yet" description="Tap an item on the menu to add it." />
         )}
         {newLines.length > 0 && (
           <ul aria-label="New items" className="divide-y">
